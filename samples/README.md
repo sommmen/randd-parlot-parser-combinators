@@ -112,3 +112,10 @@ When extending the repo, prefer checking the parser catalog first before adding 
 8. `08-query-language.cs`
    Add relational operators like `<` and `<=`, or a `contains` keyword for strings.
    Split parsing, binding, and evaluation into separate stages once the grammar starts growing.
+
+# TODO
+- Brainfuck parser (hello world) 'sample' for fun
+- Add bigger parser samples, json, Gutenberg wp, the wp serilization format (replaces https://github.com/StringEpsilon/PhpSerializerNET), julia
+  - For each of these lets define a grammar file in some standardized format to have an easy reference.
+- Basecontroller/filtering sample?
+- Add docs/samples from https://github.com/onlineplasticsgroup/opg-platform/compare/feature/gutenberg-parser?expand=1
