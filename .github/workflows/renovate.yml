@@ -1,0 +1,44 @@
+name: Renovate
+
+on:
+  push:
+    branches:
+      - "main"
+    paths:
+      # Configuration: re-run so config changes take effect immediately.
+      - "renovate.json"
+      - "renovate-config.json"
+      - ".github/workflows/renovate.yml"
+  workflow_dispatch: # Allow running the workflow manually from the GitHub UI
+  schedule:
+    # The "*" (asterisk) character has special semantics in YAML, so this
+    # string has to be quoted.
+    - cron: "0 8 * * *"
+
+# Renovate mutates branches, so overlapping runs can race. Queue a follow-up run
+# instead of cancelling: the in-progress run may predate the change that
+# triggered this one, so cancelling it could drop the update we want.
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  security-events: read
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Self-hosted Renovate
+        uses: renovatebot/github-action@1c0cf989c02653fba0efe7ca5772338860ca71dc # v46.3.12
+        with:
+          configurationFile: renovate-config.json
+        env:
+          # A PAT (not GITHUB_TOKEN) is required so automerge and other
+          # Renovate-triggered changes can start further workflow runs.
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}

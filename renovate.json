@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "configMigration": true,
+  "branchConcurrentLimit": 0,
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track the Parlot pin in the file-based samples' '#:package Name@Version' directives.",
+      "managerFilePatterns": [
+        "/^samples/.*\\.cs$/"
+      ],
+      "matchStrings": [
+        "#:package (?<depName>[^@\\s]+)@(?<currentValue>[^\\s]+)"
+      ],
+      "datasourceTemplate": "nuget"
+    }
+  ]
+}

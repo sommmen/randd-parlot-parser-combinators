@@ -3,6 +3,12 @@
 Work yet to be done in this repository. Keep this list current as work is
 planned, started, and finished.
 
+## Dependencies
+
+Parlot pins in `samples/*.cs` are updated by Renovate; see
+[docs/Renovate/Renovate.md](docs/Renovate/Renovate.md). It needs a
+`RENOVATE_TOKEN` repository secret before the workflow can run.
+
 ## Todo
 
 - [ ] Brainfuck parser (hello world) 'sample' for fun
