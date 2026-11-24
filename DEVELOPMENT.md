@@ -15,5 +15,8 @@ Parlot pins in `samples/*.cs` are updated by Renovate; see
 - [ ] Add bigger parser samples: json, Gutenberg wp, the wp serialization format (replaces https://github.com/StringEpsilon/PhpSerializerNET), julia
   - [ ] For each of these, define a grammar file in some standardized format to have an easy reference.
 - [ ] Basecontroller/filtering sample?
-- [ ] Add docs/samples from https://github.com/onlineplasticsgroup/opg-platform/compare/feature/gutenberg-parser?expand=1 (gutenberg parser)
+- [x] Move the Gutenberg parser from opg-platform `feature/gutenberg-parser` into `gutenberg-parser/`
   - [ ] Also see the grammar file/docs at https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-serialization-spec-parser/
+- [ ] Gutenberg parser: bound block attributes to a JSON object so open + self-closing sequences parse (two skipped tests)
+- [ ] Gutenberg parser: nested blocks
+- [ ] Gutenberg parser: port to Parlot 1.5

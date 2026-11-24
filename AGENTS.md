@@ -9,10 +9,11 @@ Every sample pins the same Parlot version in its `#:package` line; change all ei
 ## Project structure
 
 - `samples/` - `01-...` to `08-*.cs`, each runnable with `dotnet .\samples\<file>.cs`; dependencies are inline `#:package Parlot@<version>` directives. `samples/README.md` explains the order, run commands and extension ideas.
+- `gutenberg-parser/` - xUnit v3 project (`dotnet test`) with a WordPress Gutenberg block parser, moved from opg-platform. Parlot is pinned to 1.4.2 there.
 - `.agents/skills/parlot/` - project skill (`SKILL.md`, `references/parsers-reference.md`) for working with Parlot.
 - `.agents/chats/` - saved transcript used to create that skill.
 - `DEVELOPMENT.md` - open work.
-- No solution or project files; there is no CI.
+- The only project file is `gutenberg-parser/GutenbergParser.csproj`; there is no CI.
 
 ## Commit conventions
 
