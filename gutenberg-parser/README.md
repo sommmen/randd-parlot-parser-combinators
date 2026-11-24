@@ -61,4 +61,5 @@ The reference grammar is the official PEG:
 https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-serialization-spec-parser/
 
 Parlot is pinned to 1.4.2 (see `renovate.json`); 1.5 needs explicit type
-arguments on one of the `Or` calls. Porting is tracked in a GitHub issue.
+arguments on one of the `Or` calls. Porting is tracked in
+[#4](https://github.com/sommmen/randd-parlot-parser-combinators/issues/4).
