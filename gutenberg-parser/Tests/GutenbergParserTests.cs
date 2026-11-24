@@ -1,0 +1,195 @@
+using System.Text.RegularExpressions;
+using GutenbergParsing.Tests.Data;
+
+namespace GutenbergParsing.Tests;
+
+public class GutenbergParserTests
+{
+    [Fact]
+    public void Block_simple_open()
+    {
+        // Arrange
+        var parser = GutenbergParser.Block;
+        const string data = """
+                            <!-- wp:paragraph -->
+                            <p>Text goes here.</p>
+                            <!-- /wp:paragraph -->
+                            """;
+
+        // Act
+        var result = parser.TryParse(data, out var blocks);
+        var block = blocks?.FirstOrDefault();
+
+        // Assert
+        Assert.True(result, "Parsing block");
+        Assert.NotNull(blocks);
+        Assert.Single(blocks);
+        Assert.NotNull(block);
+        Assert.Equal("paragraph", block.Name);
+        Assert.Equal("<p>Text goes here.</p>", block.InnerHTML);
+    }
+
+    [Fact]
+    public void Block_simple_closed()
+    {
+        // Arrange
+        var parser = GutenbergParser.Block;
+        const string data = """
+                            <!-- wp:divi/placeholder /-->	
+                            """;
+
+        // Act
+        var result = parser.TryParse(data, out var blocks);
+        var block = blocks?.FirstOrDefault();
+
+        // Assert
+        Assert.True(result, "Parsing block");
+        Assert.NotNull(blocks);
+        Assert.Single(blocks);
+        Assert.NotNull(block);
+        Assert.Equal("divi/placeholder", block.Name);
+        Assert.Null(block.InnerHTML);
+        Assert.Empty(block.Children);
+    }
+
+    [Fact]
+    public void Block_with_attributes_open()
+    {
+        // Arrange
+        var parser = GutenbergParser.Block;
+        const string data = """
+                            <!-- wp:heading {"level":3} -->
+                            <h3 class="wp-block-heading">My Title</h3>
+                            <!-- /wp:heading -->
+                            """;
+
+        // Act
+        var result = parser.TryParse(data, out var blocks);
+        var block = blocks?.FirstOrDefault();
+
+        // Assert
+        Assert.True(result, "Parsing block");
+        Assert.NotNull(blocks);
+        Assert.Single(blocks);
+        Assert.NotNull(block);
+        Assert.Equal("heading", block.Name);
+        Assert.NotNull(block.Attributes);
+        Assert.Equal(3, block.Attributes.Value<int>("level"));
+        Assert.Equal("<h3 class=\"wp-block-heading\">My Title</h3>", block.InnerHTML);
+    }
+
+    [Fact]
+    public void Block_with_attributes_closed()
+    {
+        // Arrange
+        var parser = GutenbergParser.Block;
+        const string data = """
+                            <!-- wp:acf/share-buttons {"name":"acf/share-buttons","align":"wide","mode":"auto"} /-->	
+                            """;
+
+        // Act
+        var result = parser.TryParse(data, out var blocks);
+        var block = blocks?.FirstOrDefault();
+
+        // Assert
+        Assert.True(result, "Parsing block");
+        Assert.NotNull(blocks);
+        Assert.Single(blocks);
+        Assert.NotNull(block);
+        Assert.Equal("acf/share-buttons", block.Name);
+        Assert.NotNull(block.Attributes);
+        Assert.Equal("acf/share-buttons", block.Attributes.Value<string>("name"));
+        Assert.Equal("wide", block.Attributes.Value<string>("align"));
+        Assert.Equal("auto", block.Attributes.Value<string>("mode"));
+        Assert.Null(block.InnerHTML);
+    }
+
+    [Fact]
+    public void Block_WatIsOntspiegeldPlexiglas()
+    {
+        // Arrange
+        var parser = GutenbergParser.Block;
+        var expectedNames = Regex.Matches(TestData.WatIsOntspiegeldPlexiglas, @"<!-- wp:(\S+)")
+            .Select(m => m.Groups[1].Value)
+            .ToList();
+
+        // Act
+        var result = parser.TryParse(TestData.WatIsOntspiegeldPlexiglas, out var blocks);
+
+        // Assert
+        Assert.True(result, "Parsing block");
+        Assert.NotNull(blocks);
+        Assert.Equal(expectedNames, blocks.Select(b => b.Name));
+        var carousel = Assert.Single(blocks, b => b.Name == "acf/image-carousel");
+        Assert.Equal("wide", carousel.Attributes?.Value<string>("align"));
+        Assert.Null(carousel.InnerHTML);
+    }
+
+    [Fact]
+    public void Block_multi_open()
+    {
+        // Arrange
+        var parser = GutenbergParser.Block;
+        const string data = """
+                            <!-- wp:paragraph -->
+                            <p>First text goes here.</p>
+                            <!-- /wp:paragraph -->
+
+                            <!-- wp:paragraph -->
+                            <p>Second text goes here.</p>
+                            <!-- /wp:paragraph -->
+                            """;
+
+        // Act
+        var result = parser.TryParse(data, out var blocks);
+
+        // Assert
+        Assert.True(result, "Parsing block");
+        Assert.NotNull(blocks);
+        Assert.True(result, "Parsing block");
+        Assert.NotNull(blocks);
+        Assert.Equal(2, blocks.Count);
+    }
+
+
+    [Fact]
+    public void Block_multi_closed()
+    {
+        // Arrange
+        var parser = GutenbergParser.Block;
+        const string data = """
+                            <!-- wp:divi/placeholder /-->
+                            <!-- wp:divi/placeholder /-->
+                            """;
+
+        // Act
+        var result = parser.TryParse(data, out var blocks);
+
+        // Assert
+        Assert.True(result, "Parsing block");
+        Assert.NotNull(blocks);
+        Assert.Equal(2, blocks.Count);
+    }
+
+    [Fact]
+    public void Block_multi_open_closed()
+    {
+        // Arrange
+        var parser = GutenbergParser.Block;
+        const string data = """
+                            <!-- wp:paragraph -->
+                            <p>First text goes here.</p>
+                            <!-- /wp:paragraph -->
+
+                            <!-- wp:divi/placeholder /-->	
+                            """;
+
+        // Act
+        var result = parser.TryParse(data, out var blocks);
+
+        // Assert
+        Assert.True(result, "Parsing block");
+        Assert.NotNull(blocks);
+        Assert.Equal(2, blocks.Count);
+    }
+}

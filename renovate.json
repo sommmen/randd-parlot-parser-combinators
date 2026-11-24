@@ -7,6 +7,14 @@
   "branchConcurrentLimit": 0,
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
+  "packageRules": [
+    {
+      "description": "The Gutenberg parser was written against Parlot 1.4.2 and does not compile on 1.5 (Or type inference); keep it pinned until it is ported.",
+      "matchFileNames": ["gutenberg-parser/**"],
+      "matchPackageNames": ["Parlot"],
+      "enabled": false
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",
