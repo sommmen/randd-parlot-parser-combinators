@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using GutenbergParsing.Tests.Data;
 
 namespace GutenbergParsing.Tests;
@@ -103,22 +104,14 @@ public class GutenbergParserTests
         Assert.Null(block.InnerHTML);
     }
 
-    [Fact(Skip = "Known open problem: an open block followed by a self-closing block lets AnyCharBefore swallow the self-closing comment. See README.")]
+    [Fact]
     public void Block_WatIsOntspiegeldPlexiglas()
     {
         // Arrange
         var parser = GutenbergParser.Block;
-
-
-        //< !--wp:acf / image - carousel { "name":"acf/image-carousel","data":{ "gallery":["1314734"],"_gallery":"field_5dbff88cffdea","has_background":"0","_has_background":"field_5edde8bad39d0","has_thumbnail_navigation":"0","_has_thumbnail_navigation":"field_5edde8cdd39d1"},"align":"wide","mode":"auto"} / -->
-
-        //< !--wp:heading-- >
-        //< h2 class="wp-block-heading" id="voordelen_van_ontspiegeld_plexiglas">Voordelen van ontspiegeld plexiglas</h2>
-        //<!-- /wp:heading -->
-
-        // TODO Above fails due to the .Or on selfclosing/open blocks - it will pick the block end of the next block instead of taking the closed block.
-        //      The AnyCharBefore should be limited somehow.
-        //      This may be a mess later with nested blocks but oh well.
+        var expectedNames = Regex.Matches(TestData.WatIsOntspiegeldPlexiglas, @"<!-- wp:(\S+)")
+            .Select(m => m.Groups[1].Value)
+            .ToList();
 
         // Act
         var result = parser.TryParse(TestData.WatIsOntspiegeldPlexiglas, out var blocks);
@@ -126,7 +119,10 @@ public class GutenbergParserTests
         // Assert
         Assert.True(result, "Parsing block");
         Assert.NotNull(blocks);
-        Assert.Equal(19, blocks.Count);
+        Assert.Equal(expectedNames, blocks.Select(b => b.Name));
+        var carousel = Assert.Single(blocks, b => b.Name == "acf/image-carousel");
+        Assert.Equal("wide", carousel.Attributes?.Value<string>("align"));
+        Assert.Null(carousel.InnerHTML);
     }
 
     [Fact]
@@ -175,7 +171,7 @@ public class GutenbergParserTests
         Assert.Equal(2, blocks.Count);
     }
 
-    [Fact(Skip = "Known open problem: an open block followed by a self-closing block lets AnyCharBefore swallow the self-closing comment. See README.")]
+    [Fact]
     public void Block_multi_open_closed()
     {
         // Arrange

@@ -42,15 +42,18 @@ Works:
 - Block names with `/` and `-` (`acf/share-buttons`, `divi/placeholder`).
 - Several consecutive blocks of the same kind.
 
-Open problems (the two skipped tests):
+- Mixed sequences of open and self-closing blocks, including the full
+  kunststofplatenshop.nl blog post fixture. The self-closing parser refuses to
+  scan past a `-->`, so it no longer swallows an open block and the next
+  block's `/-->`.
 
-- An open block followed by a self-closing block fails. The attributes and inner
-  HTML are read with `AnyCharBefore`, which runs past the self-closing comment
-  into the next block, so the "attributes" become HTML and JSON parsing throws.
-  The attribute part needs to be bounded to a JSON object (`{ ... }`) instead.
-  The branch's last commit was exploring `Between(Terms.Text("{"), ...)` for
-  this; it did not compile, so the previous `AnyCharBefore` line is restored
-  with a TODO.
+Open problems:
+
+- Attributes are still read as "any characters before `-->`" rather than as a
+  bounded JSON object, so an attribute value containing `-->` would break. The
+  branch's last commit was exploring `Between(Terms.Text("{"), ...)` for this;
+  it did not compile, so the previous `AnyCharBefore` line is restored with a
+  TODO.
 - Nested blocks are not parsed yet; `Children` is always empty. A `Deferred`
   parser was declared for this but never wired up.
 
@@ -58,4 +61,4 @@ The reference grammar is the official PEG:
 https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-serialization-spec-parser/
 
 Parlot is pinned to 1.4.2 (see `renovate.json`); 1.5 needs explicit type
-arguments on one of the `Or` calls.
+arguments on one of the `Or` calls. Porting is tracked in a GitHub issue.

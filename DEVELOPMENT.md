@@ -17,6 +17,6 @@ Parlot pins in `samples/*.cs` are updated by Renovate; see
 - [ ] Basecontroller/filtering sample?
 - [x] Move the Gutenberg parser from opg-platform `feature/gutenberg-parser` into `gutenberg-parser/`
   - [ ] Also see the grammar file/docs at https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-serialization-spec-parser/
-- [ ] Gutenberg parser: bound block attributes to a JSON object so open + self-closing sequences parse (two skipped tests)
+- [ ] Gutenberg parser: bound block attributes to a JSON object instead of "anything before `-->`"
 - [ ] Gutenberg parser: nested blocks
 - [ ] Gutenberg parser: port to Parlot 1.5

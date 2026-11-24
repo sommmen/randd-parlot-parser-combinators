@@ -83,7 +83,10 @@ public static class GutenbergParser
             });
 
         var closedBlock = openOrClosedBlockStart
-            .And(AnyCharBefore(commentEndSelfClosing, canBeEmpty: true, consumeDelimiter: false).Optional())
+            // Without the When, an open block's "-->" is skipped and the scan runs into a later block's "/-->".
+            .And(AnyCharBefore(commentEndSelfClosing, canBeEmpty: true, consumeDelimiter: false)
+                .When((_, span) => !span.Span.Contains("-->", StringComparison.Ordinal))
+                .Optional())
             .AndSkip(commentEndSelfClosing)
             .Then(c => new
             {
