@@ -9,32 +9,67 @@ Every sample pins the same Parlot version in its `#:package` line; change all ei
 ## Project structure
 
 - `samples/` - `01-...` to `08-*.cs`, each runnable with `dotnet .\samples\<file>.cs`; dependencies are inline `#:package Parlot@<version>` directives. `samples/README.md` explains the order, run commands and extension ideas.
-- `gutenberg-parser/` - xUnit v3 project (`dotnet test`) with a WordPress Gutenberg block parser, moved from opg-platform. Parlot is pinned to 1.4.2 there.
+- `gutenberg-parser/` - xUnit v3 project (`GutenbergParser.slnx`, `dotnet test --solution GutenbergParser.slnx`) with a WordPress Gutenberg block parser, moved from opg-platform. Parlot is pinned to 1.4.2 there. It has its own `global.json` (SDK pin), `Directory.Build.props` (shared properties, warnings as errors, artifacts output to the git-ignored `.a/` folder; delete `.a` for a clean build), `Directory.Packages.props` (Central Package Management) and `nuget.config`.
 - `.agents/skills/parlot/` - project skill (`SKILL.md`, `references/parsers-reference.md`) for working with Parlot.
 - `.agents/chats/` - saved transcript used to create that skill.
-- `DEVELOPMENT.md` - open work.
-- The only project file is `gutenberg-parser/GutenbergParser.csproj`; there is no CI.
+- `DEVELOPMENT.md` - setup, build and test commands, the intended branch ruleset, and open work.
+- `.github/workflows/` - `ci.yml` (builds and tests `gutenberg-parser`; its `ci` job is the single required check), `pr-title-lint.yml` (Conventional Commits PR titles) and `renovate.yml` (self-hosted Renovate).
+- `.github/rulesets/main.json` - the intended `main` branch ruleset, kept in the repository because the plan cannot enforce it automatically; apply it as described in `DEVELOPMENT.md`.
+- `renovate.json` / `renovate-config.json` / `docs/Renovate/Renovate.md` - dependency update rules, runner config and docs.
+- The only project file is `gutenberg-parser/GutenbergParser.csproj`.
 
 ## Commit conventions
 
 Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for
-every commit message and pull request title:
+every commit message and pull request title: `<type>[optional scope]: <description>`.
+Types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`,
+`revert`, `style`, `test`. Mark a breaking change with `!` after the type or
+scope, or a `BREAKING CHANGE:` footer.
 
-```
-<type>[optional scope]: <description>
+<!-- comment-policy:begin - managed by the comment-policy skill, edit it there -->
 
-[optional body]
+## Code comments
 
-[optional footer(s)]
-```
+Default to writing no comment. A comment has to earn its place; most of the
+time its absence is the correct outcome. Well-named identifiers and small
+functions already carry the *what*, so a comment is only worth its maintenance
+cost when it carries a *why* that the code genuinely cannot.
 
-- `type` — one of `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `build`,
-  `ci`, `perf`, `style`
-- `scope` — optional; the module, package, or area the change touches
-- `description` — a short, imperative summary of the change
+Write a comment only when the reason behind the code is non-obvious and a
+competent reader could otherwise break it:
 
-Examples:
+- A hidden external constraint, such as an API that rejects a correctly-cased
+  header.
+- A subtle ordering requirement or invariant that nothing in the signature
+  implies.
+- A deliberate workaround for a specific bug, platform quirk, or spec defect.
+  Name the thing being worked around.
+- Behaviour that would read as a mistake to someone who does not know the
+  constraint.
 
-- `feat(auth): add refresh token rotation`
-- `fix(api): handle null response from upstream service`
-- `chore(deps): bump dependency versions`
+Keep it to one line, two at the absolute most. Never a paragraph, never a
+multi-line banner.
+
+Do not write:
+
+- Restatements of what the code already says (`// increment the counter`).
+- Change narration or history (`// added for bug 123`, `// was previously
+  Foo`). That belongs in the commit message and rots in the source.
+- Section headers inside a function body (`// --- validation ---`). A function
+  that needs signposting needs splitting.
+- Restatements of a type annotation or signature.
+- `TODO` or `FIXME` markers with no tracked issue and no owner. Fix it or file
+  it.
+- Commented-out code. Delete it; version control remembers.
+
+Doc comments on public API surfaces (XML docs, JSDoc, docstrings) are a
+separate concern, and this rule does not suppress them where the language or
+project convention expects them. The same discipline applies to their bodies.
+
+When editing existing code, redundant comments adjacent to the change are fair
+game to delete. Do not turn that into a comment-stripping sweep of files the
+change does not touch.
+
+An explicit request for more comments overrides all of the above.
+
+<!-- comment-policy:end -->
