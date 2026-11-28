@@ -1,0 +1,13 @@
+<Project>
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageVersion Include="Parlot" Version="1.4.2" />
+    <PackageVersion Include="xunit.v3" Version="3.2.1" />
+  </ItemGroup>
+
+</Project>
