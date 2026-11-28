@@ -16,9 +16,13 @@
   ],
   "packageRules": [
     {
-      "description": "Renovate action updates automerge once required checks pass.",
+      "description": "Renovate action minor and patch updates automerge once required checks pass; majors need review.",
       "matchDepNames": [
         "/^[Rr]enovatebot/github-action/"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
       ],
       "automerge": true
     },
