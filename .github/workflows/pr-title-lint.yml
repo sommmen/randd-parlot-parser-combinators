@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+
+name: Lint PR title
+
+# Squash merges make the PR title the commit subject, so this keeps history conventional.
+# `edited` is needed so a title fixed after a failure re-runs the check.
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+
+permissions:
+  pull-requests: read
+
+concurrency:
+  group: pr-title-lint-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint-pr-title:
+    name: Validate PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate PR title
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const title = context.payload.pull_request.title;
+            // The lookahead rejects a nested type such as `chore: feat(x): ...`.
+            const pattern = /^(?:build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?:\([^)]+\))?!?: (?!(?:build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?:\([^)]+\))?!?: ).{4,}(?<![.\s])$/;
+
+            if (pattern.test(title)) {
+              core.info(`PR title OK: "${title}"`);
+              return;
+            }
+
+            core.setFailed(
+              `Invalid PR title: "${title}". Use "feat(scope): subject" or "fix: subject". ` +
+              "See https://www.conventionalcommits.org/en/v1.0.0/"
+            );

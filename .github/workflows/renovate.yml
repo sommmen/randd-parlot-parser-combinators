@@ -5,26 +5,28 @@ on:
     branches:
       - "main"
     paths:
-      # Configuration: re-run so config changes take effect immediately.
+      # Re-run on config changes: `renovate.json` holds the package rules and
+      # `renovate-config.json` is the self-hosted runner config; watch both.
       - "renovate.json"
       - "renovate-config.json"
       - ".github/workflows/renovate.yml"
+      # Manifest merges leave other dependency PRs behind main; re-run so
+      # Renovate rebases them now instead of at the next cron.
+      - "gutenberg-parser/Directory.Packages.props"
+      - "samples/**/*.cs"
   workflow_dispatch: # Allow running the workflow manually from the GitHub UI
   schedule:
-    # The "*" (asterisk) character has special semantics in YAML, so this
-    # string has to be quoted.
     - cron: "0 8 * * *"
 
-# Renovate mutates branches, so overlapping runs can race. Queue a follow-up run
-# instead of cancelling: the in-progress run may predate the change that
-# triggered this one, so cancelling it could drop the update we want.
+# Overlapping runs race on branches; queue instead of cancelling, since the
+# in-progress run may predate the triggering merge and cancelling could drop its rebase.
 concurrency:
   group: renovate
   cancel-in-progress: false
 
+# The PAT does the pushing, so `GITHUB_TOKEN` only checks out the repo.
 permissions:
   contents: read
-  security-events: read
 
 jobs:
   renovate:
@@ -35,10 +37,9 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Self-hosted Renovate
-        uses: renovatebot/github-action@1c0cf989c02653fba0efe7ca5772338860ca71dc # v46.3.12
+        uses: renovatebot/github-action@1376d90bcd3a4d4e7393ae762eea56ac684aee38 # v48.0.0
         with:
           configurationFile: renovate-config.json
-        env:
           # A PAT (not GITHUB_TOKEN) is required so automerge and other
           # Renovate-triggered changes can start further workflow runs.
-          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          token: ${{ secrets.RENOVATE_TOKEN }}

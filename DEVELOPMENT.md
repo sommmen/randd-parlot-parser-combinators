@@ -1,14 +1,67 @@
 # Development
 
-Work yet to be done in this repository. Keep this list current as work is
-planned, started, and finished.
+How to set up, run and contribute to randd-parlot-parser-combinators. The
+`## Todo` section below is the existing backlog; new work belongs in this
+repository's GitHub issues.
 
-## Dependencies
+## Prerequisites
+
+- .NET SDK 10.0.404 or a later 10.0 feature band for `gutenberg-parser/`
+  (pinned in `gutenberg-parser/global.json`).
+- .NET 10 SDK for the file-based samples in `samples/`.
+
+## Setup
+
+```powershell
+git clone https://github.com/sommmen/randd-parlot-parser-combinators.git
+cd randd-parlot-parser-combinators
+```
+
+## Build and test
+
+```powershell
+# Samples (each is a single file)
+dotnet .\samples\01-terms-vs-literals.cs
+
+# Gutenberg parser
+cd gutenberg-parser
+dotnet restore GutenbergParser.slnx
+dotnet build GutenbergParser.slnx --no-restore
+dotnet test --solution GutenbergParser.slnx --no-build --no-restore
+```
+
+Build output goes to the git-ignored `gutenberg-parser/.a/` folder; delete it
+for a clean build. Package versions live in
+`gutenberg-parser/Directory.Packages.props`.
+
+`ci` (`.github/workflows/ci.yml`) runs the same restore, build and test steps
+on every pull request and push to `main`. Lint workflows locally with
+`actionlint`.
+
+## Environment
 
 Parlot pins in `samples/*.cs` are updated by Renovate; see
 [docs/Renovate/Renovate.md](docs/Renovate/Renovate.md). It needs a
-`RENOVATE_TOKEN` repository secret before the workflow can run.
+`RENOVATE_TOKEN` repository secret (a personal access token) before the
+workflow can run.
 
+## Branch ruleset
+
+The intended `main` ruleset is committed as
+[.github/rulesets/main.json](.github/rulesets/main.json): pull requests only,
+squash merges only, and `ci` as the only required status check. This
+repository's plan cannot enforce rulesets on a private repository, so the file
+is not applied automatically. To apply it once the plan supports it:
+
+```powershell
+gh api -X POST repos/sommmen/randd-parlot-parser-combinators/rulesets --input .github/rulesets/main.json
+```
+
+## Contributing
+
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for
+every commit message and pull request title; `pr-title-lint.yml` checks the PR
+title. Open an issue before starting substantial work.
 ## Todo
 
 - [ ] Brainfuck parser (hello world) 'sample' for fun
