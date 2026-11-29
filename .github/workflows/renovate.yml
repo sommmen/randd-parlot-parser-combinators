@@ -28,11 +28,9 @@ concurrency:
   group: renovate
   cancel-in-progress: false
 
-# The PAT does the pushing, so `GITHUB_TOKEN` only checks out the repo. Keep
-# `packages: read` even with no private feed so the repo is ready for one.
+# The PAT does the pushing, so `GITHUB_TOKEN` only checks out the repo.
 permissions:
   contents: read
-  packages: read
 
 jobs:
   renovate:
