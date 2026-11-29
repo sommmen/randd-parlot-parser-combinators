@@ -5,25 +5,21 @@ on:
     branches:
       - "main"
     paths:
-      # Configuration: re-run so config changes take effect immediately.
-      # `renovate.json` holds the package rules; `renovate-config.json` is the
-      # self-hosted runner config passed via `configurationFile:`. Watch both.
+      # Re-run on config changes: `renovate.json` holds the package rules and
+      # `renovate-config.json` is the self-hosted runner config; watch both.
       - "renovate.json"
       - "renovate-config.json"
       - ".github/workflows/renovate.yml"
-      # Shared dependency manifests: a merge here puts every other open
-      # dependency PR one commit behind the default branch. Re-running lets
-      # Renovate rebase them right away instead of leaving them conflicted
-      # until the next cron.
+      # Manifest merges leave other dependency PRs behind main; re-run so
+      # Renovate rebases them now instead of at the next cron.
       - "gutenberg-parser/Directory.Packages.props"
       - "samples/**/*.cs"
   workflow_dispatch: # Allow running the workflow manually from the GitHub UI
   schedule:
     - cron: "0 8 * * *"
 
-# Renovate mutates branches, so overlapping runs can race. Queue a follow-up run
-# instead of cancelling: the in-progress run may predate the merge that
-# triggered this one, so cancelling it could drop the rebase we want.
+# Overlapping runs race on branches; queue instead of cancelling, since the
+# in-progress run may predate the triggering merge and cancelling could drop its rebase.
 concurrency:
   group: renovate
   cancel-in-progress: false

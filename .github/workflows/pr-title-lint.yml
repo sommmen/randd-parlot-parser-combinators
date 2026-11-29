@@ -2,9 +2,8 @@
 
 name: Lint PR title
 
-# With squash merges the PR title becomes the commit subject on the default branch,
-# so this is the check that keeps history conventional. `edited` matters: without it a
-# title corrected after a failure never re-runs and the check stays red.
+# Squash merges make the PR title the commit subject, so this keeps history conventional.
+# `edited` is needed so a title fixed after a failure re-runs the check.
 on:
   pull_request:
     types:
