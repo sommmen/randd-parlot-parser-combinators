@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Testing.Extensions.GitHubActionsReport" />
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="Parlot" />
     <PackageReference Include="xunit.v3" />
