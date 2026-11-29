@@ -27,6 +27,7 @@ concurrency:
 # The PAT does the pushing, so `GITHUB_TOKEN` only checks out the repo.
 permissions:
   contents: read
+  packages: read # kept so a private feed can be added without a permissions change
 
 jobs:
   renovate:
