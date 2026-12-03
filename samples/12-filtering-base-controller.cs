@@ -107,7 +107,7 @@ static class FilterGrammar
         var number = Terms.Decimal().Then<object>(static value => value);
         var boolean = Terms.Keyword("true").Then<object>(static _ => true)
             .Or(Terms.Keyword("false").Then<object>(static _ => false));
-        var text = Terms.String(StringLiteralQuotes.Double).Then<object>(static span => Unquote(span.ToString()));
+        var text = Terms.String(StringLiteralQuotes.Double).Then<object>(static span => span.ToString());
         var value = number.Or(boolean).Or(text);
 
         var field = Terms.Identifier().Then(static span => span.ToString());
@@ -138,10 +138,6 @@ static class FilterGrammar
 
         return filter.Eof();
     }
-
-    private static string Unquote(string text) => text.Length >= 2 && text[0] == '"' && text[^1] == '"'
-        ? text[1..^1]
-        : text;
 }
 
 sealed class FilterBinder<T>(IReadOnlyCollection<string> allowedFields) where T : class
