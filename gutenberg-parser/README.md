@@ -52,11 +52,8 @@ followed, after optional whitespace, by the end of the comment (`-->` or `/-->`)
 and `-->` inside a string value work. Anything that is not a `{...}` object
 before the comment end, such as `<!-- wp:paragraph not-json -->`, is rejected.
 
-Open problems:
-
-- Nested blocks are not parsed yet; `Children` is always empty. A `Deferred`
-  parser was declared for this but never wired up
-  ([#11](https://github.com/sommmen/randd-parlot-parser-combinators/issues/11)).
+Nested blocks are parsed recursively into `Children`. `InnerHTML` holds the text
+around the children, joined with a newline, or is `null` when there is none.
 
 ## Gaps against the specification grammar
 
@@ -69,7 +66,7 @@ Checked against the
 | A name without a namespace belongs to `core/` (`wp:paragraph` is `core/paragraph`). | Names are returned as written (`paragraph`). |
 | Names are lowercase `[a-z][a-z0-9_-]*` with an optional `namespace/` prefix. | Any identifier with `/` and `-` is accepted, including uppercase. |
 | Attributes are an optional JSON object. | Done; see above. Invalid JSON inside the braces throws from `JObject.Parse` rather than failing the parse. |
-| Nested blocks, recursively. | Not supported; see the open problem above. |
+| Nested blocks, recursively. | Done; see above. |
 | A closing delimiter must match its opening block. | Mismatches throw `InvalidOperationException` instead of failing the parse. |
 The reference grammar is the official PEG:
 https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-serialization-spec-parser/
