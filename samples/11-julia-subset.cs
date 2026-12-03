@@ -158,7 +158,7 @@ try
     var interpreter = new Interpreter();
     interpreter.Run(program);
 }
-catch (InvalidOperationException exception)
+catch (Exception exception) when (exception is InvalidOperationException or ArgumentException or OverflowException)
 {
     Console.WriteLine($"Runtime error: {exception.Message}");
     Environment.ExitCode = 1;

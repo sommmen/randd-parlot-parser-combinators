@@ -24,8 +24,13 @@ var intValue = Literals.Text("i:")
     .AndSkip(Literals.Char(';'))
     .Then<PhpValue>(static number => new PhpInt(number));
 
+var floatNumber = Literals.Number<double>(NumberOptions.Float)
+    .Or(Literals.Text("NAN").Then(static _ => double.NaN))
+    .Or(Literals.Text("-INF").Then(static _ => double.NegativeInfinity))
+    .Or(Literals.Text("INF").Then(static _ => double.PositiveInfinity));
+
 var floatValue = Literals.Text("d:")
-    .SkipAnd(Literals.Decimal(NumberOptions.Float))
+    .SkipAnd(floatNumber)
     .AndSkip(Literals.Char(';'))
     .Then<PhpValue>(static number => new PhpFloat(number));
 
@@ -150,7 +155,7 @@ sealed record PhpBool(bool Value) : PhpValue;
 
 sealed record PhpInt(long Value) : PhpValue;
 
-sealed record PhpFloat(decimal Value) : PhpValue;
+sealed record PhpFloat(double Value) : PhpValue;
 
 sealed record PhpString(string Value) : PhpValue;
 
