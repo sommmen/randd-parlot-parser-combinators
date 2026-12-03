@@ -241,8 +241,8 @@ sealed class Interpreter
             "+" => ToNumber(left) + ToNumber(right),
             "-" => ToNumber(left) - ToNumber(right),
             "*" => ToNumber(left) * ToNumber(right),
-            "/" => ToNumber(left) / ToNumber(right),
-            "%" => ToNumber(left) % ToNumber(right),
+            "/" => ToNumber(left) / ToDivisor(right),
+            "%" => ToNumber(left) % ToDivisor(right),
             "<" => ToNumber(left) < ToNumber(right),
             "<=" => ToNumber(left) <= ToNumber(right),
             ">" => ToNumber(left) > ToNumber(right),
@@ -291,6 +291,10 @@ sealed class Interpreter
     private static decimal ToNumber(object value) => value is decimal number
         ? number
         : throw new InvalidOperationException($"Expected a number but found '{Format(value)}'.");
+
+    private static decimal ToDivisor(object value) => ToNumber(value) is var number && number != 0
+        ? number
+        : throw new InvalidOperationException("Division by zero.");
 
     private static bool IsTrue(object value) => value is bool flag
         ? flag

@@ -16,7 +16,8 @@ var json = Deferred<JsonValue>();
 var jsonString = Terms.String(StringLiteralQuotes.Double)
     .Then(static span => span.ToString());
 
-var jsonNumber = Terms.Decimal(NumberOptions.Float)
+var jsonNumber = Not(Terms.Char('+'))
+    .SkipAnd(Terms.Number<double>(NumberOptions.Float))
     .Then<JsonValue>(static value => new JsonNumber(value));
 
 var jsonLiteral = Terms.Text("true").Then<JsonValue>(static _ => new JsonBoolean(true))
@@ -116,7 +117,7 @@ sealed record JsonArray(IReadOnlyList<JsonValue> Items) : JsonValue;
 
 sealed record JsonString(string Value) : JsonValue;
 
-sealed record JsonNumber(decimal Value) : JsonValue;
+sealed record JsonNumber(double Value) : JsonValue;
 
 sealed record JsonBoolean(bool Value) : JsonValue;
 

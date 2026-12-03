@@ -33,9 +33,14 @@ var floatValue = Literals.Text("d:")
 var phpString = Literals.Text("s:")
     .SkipAnd(Literals.Integer())
     .AndSkip(Literals.Text(":\""))
-    .Switch(static (_, length) => length == 0
-        ? Always(string.Empty)
-        : Literals.Pattern(static _ => true, (int)length, (int)length).Then(static span => span.ToString()))
+    .Switch(static (_, length) =>
+    {
+        // Negative or oversized lengths map to int.MaxValue instead of wrapping; no real input can satisfy it, so the parse fails.
+        var size = length is < 0 or > int.MaxValue ? int.MaxValue : (int)length;
+        return size == 0
+            ? Always(string.Empty)
+            : Literals.Pattern(static _ => true, size, size).Then(static span => span.ToString());
+    })
     .AndSkip(Literals.Text("\";"));
 
 var stringValue = phpString.Then<PhpValue>(static text => new PhpString(text));
