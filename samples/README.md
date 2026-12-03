@@ -29,6 +29,7 @@ dotnet .\samples\05-lookahead-routing.cs
 dotnet .\samples\06-ast-and-interpreter.cs -- "subtotal + tax * 2"
 dotnet .\samples\07-elseerror-diagnostics.cs
 dotnet .\samples\08-query-language.cs -- 'price >= 100 and (category == "books" or inStock == true)'
+dotnet .\samples\13-brainfuck.cs
 ```
 
 The first run restores `Parlot` in a temporary build location created by the .NET host.
@@ -58,6 +59,9 @@ The first run restores `Parlot` in a temporary build location created by the .NE
 
 8. `08-query-language.cs`
    Build a small query language with comparisons, boolean operators, grouping, and runtime evaluation against a record.
+
+9. `13-brainfuck.cs`
+   Parse Brainfuck with a recursive loop grammar, treat every non-command character as a comment through a custom whitespace parser, and run the Hello World program on a small interpreter.
 
 ## Teaching Focus
 
@@ -112,3 +116,6 @@ When extending the repo, prefer checking the parser catalog first before adding 
 8. `08-query-language.cs`
    Add relational operators like `<` and `<=`, or a `contains` keyword for strings.
    Split parsing, binding, and evaluation into separate stages once the grammar starts growing.
+
+9. `13-brainfuck.cs`
+   Add a `#` debug command that prints the tape, or fold runs of `+` and `-` into a single node while parsing.
