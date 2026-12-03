@@ -42,9 +42,17 @@ public static class GutenbergParser
             .SkipAnd(blockName)
             .AndSkip(Literals.WhiteSpace());
 
+        var attributesEnd = Literals.Char('}')
+            .SkipAnd(commentEndSelfClosing.Or(commentEnd));
+
+        var attributes = Literals.Char('{')
+            .SkipAnd(AnyCharBefore(attributesEnd, canBeEmpty: true, consumeDelimiter: false))
+            .AndSkip(Literals.Char('}'))
+            .Then(c => "{" + c + "}");
+
         var openBlockStart = openOrClosedBlockStart
-            // TODO: was exploring `Between(Terms.Text("{"), Not(commentEnd)).Or(commentEnd)` to bound the attributes JSON.
-            .And(AnyCharBefore(commentEnd, canBeEmpty: true, consumeDelimiter: true).Optional())
+            .And(attributes.Optional())
+            .AndSkip(commentEnd)
             .Then(c => new
             {
                 Name = c.Item1,
@@ -83,10 +91,7 @@ public static class GutenbergParser
             });
 
         var closedBlock = openOrClosedBlockStart
-            // Without the When, an open block's "-->" is skipped and the scan runs into a later block's "/-->".
-            .And(AnyCharBefore(commentEndSelfClosing, canBeEmpty: true, consumeDelimiter: false)
-                .When((_, span) => !span.Span.Contains("-->", StringComparison.Ordinal))
-                .Optional())
+            .And(attributes.Optional())
             .AndSkip(commentEndSelfClosing)
             .Then(c => new
             {
@@ -100,7 +105,7 @@ public static class GutenbergParser
             .Then(c =>
             {
                 var attributes = c.Attributes.Any()
-                    ? c.Attributes[0].ToString()
+                    ? c.Attributes[0]
                     : null;
 
                 var innerHtml = c.InnerHtml.Any()
