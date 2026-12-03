@@ -72,4 +72,3 @@ title. Open an issue before starting substantial work.
   - [ ] Also see the grammar file/docs at https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-serialization-spec-parser/
 - [ ] Gutenberg parser: bound block attributes to a JSON object instead of "anything before `-->`"
 - [ ] Gutenberg parser: nested blocks
-- [ ] Gutenberg parser: port to Parlot 1.5 ([#4](https://github.com/sommmen/randd-parlot-parser-combinators/issues/4))
