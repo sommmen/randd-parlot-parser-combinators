@@ -322,6 +322,6 @@ public class GutenbergParserTests
         Assert.True(result, "Parsing block");
         Assert.Equal(["group", "paragraph"], blocks!.Select(b => b.Name));
         Assert.Single(blocks![0].Children);
-        Assert.Empty(blocks![1].Children);
+        Assert.Empty(blocks[1].Children);
     }
 }

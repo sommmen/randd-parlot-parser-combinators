@@ -25,7 +25,7 @@ public class GutenbergParserBlock
 /// </summary>
 public static class GutenbergParser
 {
-    private sealed record BodyPart(string? Text, GutenbergParserBlock? Block);
+    private sealed record BodyPart(string? Text, GutenbergParserBlock? Nested);
 
     private sealed record BlockParts(TextSpan Name, Option<string> Attributes, IReadOnlyList<BodyPart> Body);
 
@@ -129,8 +129,8 @@ public static class GutenbergParser
                         : null,
                     InnerHTML = texts.Count > 0 ? string.Join("\n", texts) : null,
                     Children = c.Body
-                        .Where(p => p.Block is not null)
-                        .Select(p => p.Block!)
+                        .Where(p => p.Nested is not null)
+                        .Select(p => p.Nested!)
                         .ToList()
                 };
             });
