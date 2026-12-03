@@ -47,19 +47,29 @@ Works:
   scan past a `-->`, so it no longer swallows an open block and the next
   block's `/-->`.
 
+Block attributes are a bounded JSON object: `{` up to the first `}` that is
+followed, after optional whitespace, by the end of the comment (`-->` or `/-->`). Nested objects
+and `-->` inside a string value work. Anything that is not a `{...}` object
+before the comment end, such as `<!-- wp:paragraph not-json -->`, is rejected.
+
 Open problems:
 
-- Attributes are still read as "any characters before `-->`" rather than as a
-  bounded JSON object, so an attribute value containing `-->` would break. The
-  branch's last commit was exploring `Between(Terms.Text("{"), ...)` for this;
-  it did not compile, so the previous `AnyCharBefore` line is restored with a
-  TODO.
 - Nested blocks are not parsed yet; `Children` is always empty. A `Deferred`
-  parser was declared for this but never wired up.
+  parser was declared for this but never wired up
+  ([#11](https://github.com/sommmen/randd-parlot-parser-combinators/issues/11)).
 
+## Gaps against the specification grammar
+
+Checked against the
+[block serialization spec parser](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-serialization-spec-parser/):
+
+| Spec behaviour | This parser |
+| --- | --- |
+| Free-form HTML between and around blocks becomes `core/freeform` blocks. | Not supported. Leading whitespace is skipped; parsing stops at the first text that is not a block, and `TryParse` does not require the end of input, so everything after it is silently ignored. |
+| A name without a namespace belongs to `core/` (`wp:paragraph` is `core/paragraph`). | Names are returned as written (`paragraph`). |
+| Names are lowercase `[a-z][a-z0-9_-]*` with an optional `namespace/` prefix. | Any identifier with `/` and `-` is accepted, including uppercase. |
+| Attributes are an optional JSON object. | Done; see above. Invalid JSON inside the braces throws from `JObject.Parse` rather than failing the parse. |
+| Nested blocks, recursively. | Not supported; see the open problem above. |
+| A closing delimiter must match its opening block. | Mismatches throw `InvalidOperationException` instead of failing the parse. |
 The reference grammar is the official PEG:
 https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-serialization-spec-parser/
-
-Parlot is pinned to 1.4.2 (see `renovate.json`); 1.5 needs explicit type
-arguments on one of the `Or` calls. Porting is tracked in
-[#4](https://github.com/sommmen/randd-parlot-parser-combinators/issues/4).
