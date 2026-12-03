@@ -9,7 +9,7 @@ using static Parlot.Fluent.Parsers;
 var source = args.Length > 0
     ? args[0]
     : """
-      Hello World, the classic program:
+      Hello World the classic program:
       ++++++++[>++++[>++>+++>+++>+<<<<-]>+>+>->>+[<]<-]>>.>---.+++++++..+++.>>.<-.<.+++.------.--------.>>+.>++.
       """;
 
