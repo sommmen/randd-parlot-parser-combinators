@@ -69,6 +69,6 @@ title. Open an issue before starting substantial work.
   - [ ] For each of these, define a grammar file in some standardized format to have an easy reference.
 - [ ] Basecontroller/filtering sample?
 - [x] Move the Gutenberg parser from opg-platform `feature/gutenberg-parser` into `gutenberg-parser/`
-  - [ ] Also see the grammar file/docs at https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-serialization-spec-parser/
-- [ ] Gutenberg parser: bound block attributes to a JSON object instead of "anything before `-->`"
+  - [x] Also see the grammar file/docs at https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-serialization-spec-parser/ (gaps are listed in `gutenberg-parser/README.md`)
+- [x] Gutenberg parser: bound block attributes to a JSON object instead of "anything before `-->`"
 - [ ] Gutenberg parser: nested blocks

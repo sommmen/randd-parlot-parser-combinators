@@ -192,4 +192,65 @@ public class GutenbergParserTests
         Assert.NotNull(blocks);
         Assert.Equal(2, blocks.Count);
     }
+
+    [Fact]
+    public void Block_with_nested_object_attributes_open()
+    {
+        const string data = """
+                            <!-- wp:group {"style":{"spacing":{"padding":"1rem"}}} -->
+                            <div>Text</div>
+                            <!-- /wp:group -->
+                            """;
+
+        var result = GutenbergParser.Block.TryParse(data, out var blocks);
+
+        Assert.True(result, "Parsing block");
+        var block = Assert.Single(blocks!);
+        Assert.Equal("1rem", block.Attributes?["style"]?["spacing"]?.Value<string>("padding"));
+        Assert.Equal("<div>Text</div>", block.InnerHTML);
+    }
+
+    [Fact]
+    public void Block_with_nested_object_attributes_closed_followed_by_open_block()
+    {
+        const string data = """
+                            <!-- wp:acf/hero {"data":{"title":"A","size":{"w":1}}} /-->
+                            <!-- wp:paragraph -->
+                            <p>Text</p>
+                            <!-- /wp:paragraph -->
+                            """;
+
+        var result = GutenbergParser.Block.TryParse(data, out var blocks);
+
+        Assert.True(result, "Parsing block");
+        Assert.Equal(["acf/hero", "paragraph"], blocks!.Select(b => b.Name));
+        Assert.Equal("A", blocks![0].Attributes?["data"]?.Value<string>("title"));
+    }
+
+    [Fact]
+    public void Block_with_non_json_attributes_is_rejected()
+    {
+        const string data = """
+                            <!-- wp:paragraph not-json -->
+                            <p>Text</p>
+                            <!-- /wp:paragraph -->
+                            """;
+
+        var result = GutenbergParser.Block.TryParse(data, out _);
+
+        Assert.False(result);
+    }
+
+    [Fact]
+    public void Block_with_comment_end_inside_attribute_string()
+    {
+        const string data = """
+                            <!-- wp:acf/note {"text":"a --> b"} /-->
+                            """;
+
+        var result = GutenbergParser.Block.TryParse(data, out var blocks);
+
+        Assert.True(result, "Parsing block");
+        Assert.Equal("a --> b", Assert.Single(blocks!).Attributes?.Value<string>("text"));
+    }
 }
