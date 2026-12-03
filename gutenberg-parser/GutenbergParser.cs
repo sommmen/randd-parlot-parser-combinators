@@ -94,7 +94,7 @@ public static class GutenbergParser
                     : null;
 
                 var innerHtml = c.InnerHtml.HasValue
-                    ? c.InnerHtml.Value.ToString()!.Trim('\r', '\n')
+                    ? c.InnerHtml.Value.ToString().Trim('\r', '\n')
                     : null;
 
                 return new GutenbergParserBlock
