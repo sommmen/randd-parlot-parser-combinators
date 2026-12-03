@@ -4,12 +4,12 @@
 
 R&D repository for learning parser combinators with Parlot (https://github.com/sebastienros/parlot). It holds runnable .NET 10 file-based samples (one `.cs` file each, no `.csproj`) and a repo-local Copilot skill describing the Parlot Fluent API.
 
-Every sample pins the same Parlot version in its `#:package` line; change all eleven together.
+Every sample pins the same Parlot version in its `#:package` line; change all twelve together.
 
 ## Project structure
 
-- `samples/` - `01-...` to `11-*.cs`, each runnable with `dotnet .\samples\<file>.cs`; dependencies are inline `#:package Parlot@<version>` directives. `samples/README.md` explains the order, run commands and extension ideas. `samples/grammars/` holds an EBNF reference for each of the larger samples (JSON, PHP serialize, a Julia subset).
-- `gutenberg-parser/` - xUnit v3 project (`GutenbergParser.slnx`, `dotnet test --solution GutenbergParser.slnx`) with a WordPress Gutenberg block parser, moved from opg-platform. Parlot is pinned to 1.4.2 there. It has its own `global.json` (SDK pin), `Directory.Build.props` (shared properties, warnings as errors, artifacts output to the git-ignored `.a/` folder; delete `.a` for a clean build), `Directory.Packages.props` (Central Package Management) and `nuget.config`.
+- `samples/` - `01-...` to `13-*.cs`, each runnable with `dotnet .\samples\<file>.cs`; dependencies are inline `#:package Parlot@<version>` directives. `samples/README.md` explains the order, run commands and extension ideas. `samples/grammars/` holds an EBNF reference for each of the larger samples (JSON, PHP serialize, a Julia subset).
+- `gutenberg-parser/` - xUnit v3 project (`GutenbergParser.slnx`, `dotnet test --solution GutenbergParser.slnx`) with a WordPress Gutenberg block parser, moved from opg-platform. It has its own `global.json` (SDK pin), `Directory.Build.props` (shared properties, warnings as errors, artifacts output to the git-ignored `.a/` folder; delete `.a` for a clean build), `Directory.Packages.props` (Central Package Management) and `nuget.config`.
 - `.agents/skills/parlot/` - project skill (`SKILL.md`, `references/parsers-reference.md`) for working with Parlot.
 - `.agents/chats/` - saved transcript used to create that skill.
 - `DEVELOPMENT.md` - setup, build and test commands, the intended branch ruleset, and open work.

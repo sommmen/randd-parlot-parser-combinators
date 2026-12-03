@@ -25,6 +25,8 @@ public class GutenbergParserBlock
 /// </summary>
 public static class GutenbergParser
 {
+    private sealed record BlockParts(TextSpan Name, Option<string> Attributes, Option<TextSpan> InnerHtml);
+
     public static readonly Parser<IReadOnlyList<GutenbergParserBlock>> Block;
 
     static GutenbergParser()
@@ -42,9 +44,21 @@ public static class GutenbergParser
             .SkipAnd(blockName)
             .AndSkip(Literals.WhiteSpace());
 
+        var jsonObject = Deferred<object?>();
+        var jsonString = Literals.String(StringLiteralQuotes.Double);
+        var jsonOther = Literals.Pattern(c => c is not ('{' or '}' or '"'));
+        var jsonObjectBody = Literals.Char('{')
+            .And(OneOf(jsonString.Then<object?>(_ => null), jsonOther.Then<object?>(_ => null), jsonObject).ZeroOrMany())
+            .And(Literals.Char('}'))
+            .Then<object?>(_ => null);
+        jsonObject.Parser = jsonObjectBody;
+
+        var attributes = Capture(jsonObject)
+            .Then(c => c.ToString());
+
         var openBlockStart = openOrClosedBlockStart
-            // TODO: was exploring `Between(Terms.Text("{"), Not(commentEnd)).Or(commentEnd)` to bound the attributes JSON.
-            .And(AnyCharBefore(commentEnd, canBeEmpty: true, consumeDelimiter: true).Optional())
+            .And(attributes.Optional())
+            .AndSkip(commentEnd)
             .Then(c => new
             {
                 Name = c.Item1,
@@ -73,38 +87,23 @@ public static class GutenbergParser
                     throw new InvalidOperationException($"Block start '{c.Item1.Name}' does not match block end '{c.Item3.BlockName}'");
                 }
 
-                return new
-                {
-                    c.Item1.Name, 
-                    c.Item1.IsOpen, 
-                    c.Item1.Attributes, 
-                    InnerHtml = c.Item2
-                };
+                return new BlockParts(c.Item1.Name, c.Item1.Attributes, c.Item2);
             });
 
         var closedBlock = openOrClosedBlockStart
-            // Without the When, an open block's "-->" is skipped and the scan runs into a later block's "/-->".
-            .And(AnyCharBefore(commentEndSelfClosing, canBeEmpty: true, consumeDelimiter: false)
-                .When((_, span) => !span.Span.Contains("-->", StringComparison.Ordinal))
-                .Optional())
+            .And(attributes.Optional())
             .AndSkip(commentEndSelfClosing)
-            .Then(c => new
-            {
-                Name = c.Item1,
-                IsOpen = false,
-                Attributes = c.Item2,
-                InnerHtml = (IReadOnlyList<TextSpan>) []
-            });
+            .Then(c => new BlockParts(c.Item1, c.Item2, default));
 
         var blockSingle = closedBlock.Or(openBlock)
             .Then(c =>
             {
-                var attributes = c.Attributes.Any()
-                    ? c.Attributes[0].ToString()
+                var attributes = c.Attributes.HasValue
+                    ? c.Attributes.Value
                     : null;
 
-                var innerHtml = c.InnerHtml.Any()
-                    ? c.InnerHtml[0].ToString()!.Trim('\r', '\n')
+                var innerHtml = c.InnerHtml.HasValue
+                    ? c.InnerHtml.Value.ToString().Trim('\r', '\n')
                     : null;
 
                 return new GutenbergParserBlock

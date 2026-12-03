@@ -32,6 +32,7 @@ dotnet .\samples\08-query-language.cs -- 'price >= 100 and (category == "books" 
 dotnet .\samples\09-json.cs
 dotnet .\samples\10-php-serialize.cs
 dotnet .\samples\11-julia-subset.cs
+dotnet .\samples\13-brainfuck.cs
 ```
 
 The first run restores `Parlot` in a temporary build location created by the .NET host.
@@ -70,6 +71,9 @@ The first run restores `Parlot` in a temporary build location created by the .NE
 
 11. `11-julia-subset.cs`
    Parse a Julia subset with functions, `if`/`else`, `while`, assignments, calls, and `#` comments, then interpret it. Reference grammar: `grammars/julia-subset.ebnf`.
+
+13. `13-brainfuck.cs`
+   Parse Brainfuck with a recursive loop grammar, treat every non-command character as a comment through a custom whitespace parser, and run the Hello World program on a small interpreter.
 
 ## Reference Grammars
 
@@ -141,3 +145,6 @@ When extending the repo, prefer checking the parser catalog first before adding 
 
 11. `11-julia-subset.cs`
    Add array literals and indexing, or use a `;` or newline as the statement separator.
+
+13. `13-brainfuck.cs`
+   Add a `#` debug command that prints the tape, or fold runs of `+` and `-` into a single node while parsing.
