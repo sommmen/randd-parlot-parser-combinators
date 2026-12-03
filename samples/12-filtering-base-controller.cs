@@ -63,6 +63,8 @@ Console.WriteLine("Expression<Func<T, bool>> that any IQueryable provider can tr
 
 abstract class FilterableController<T>(IQueryable<T> source) where T : class
 {
+    private const int MaxFilterLength = 1024;
+
     private static readonly Parser<FilterNode> FilterParser = FilterGrammar.Build();
 
     protected abstract IReadOnlyCollection<string> FilterableFields { get; }
@@ -72,6 +74,11 @@ abstract class FilterableController<T>(IQueryable<T> source) where T : class
         if (string.IsNullOrWhiteSpace(filter))
         {
             return new FilterResponse<T>(200, source.ToList(), null, null);
+        }
+
+        if (filter.Length > MaxFilterLength)
+        {
+            return Failure($"The filter is too long. The maximum length is {MaxFilterLength} characters.");
         }
 
         if (!FilterParser.TryParse(filter, out var ast) || ast is null)
@@ -174,7 +181,9 @@ sealed class FilterBinder<T>(IReadOnlyCollection<string> allowedFields) where T 
             FilterOperator.GreaterThanOrEqual => Expression.GreaterThanOrEqual(member, constant),
             FilterOperator.LessThan => Expression.LessThan(member, constant),
             FilterOperator.LessThanOrEqual => Expression.LessThanOrEqual(member, constant),
-            FilterOperator.Contains => Expression.Call(member, typeof(string).GetMethod(nameof(string.Contains), [typeof(string)])!, constant),
+            FilterOperator.Contains => Expression.AndAlso(
+                Expression.NotEqual(member, Expression.Constant(null, typeof(string))),
+                Expression.Call(member, typeof(string).GetMethod(nameof(string.Contains), [typeof(string)])!, constant)),
             _ => throw new InvalidOperationException("Unsupported operator.")
         };
     }
