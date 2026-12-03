@@ -29,6 +29,11 @@ dotnet .\samples\05-lookahead-routing.cs
 dotnet .\samples\06-ast-and-interpreter.cs -- "subtotal + tax * 2"
 dotnet .\samples\07-elseerror-diagnostics.cs
 dotnet .\samples\08-query-language.cs -- 'price >= 100 and (category == "books" or inStock == true)'
+dotnet .\samples\09-json.cs
+dotnet .\samples\10-php-serialize.cs
+dotnet .\samples\11-julia-subset.cs
+dotnet .\samples\12-filtering-base-controller.cs -- 'price >= 100 and name contains "o"'
+dotnet .\samples\13-brainfuck.cs
 ```
 
 The first run restores `Parlot` in a temporary build location created by the .NET host.
@@ -58,6 +63,29 @@ The first run restores `Parlot` in a temporary build location created by the .NE
 
 8. `08-query-language.cs`
    Build a small query language with comparisons, boolean operators, grouping, and runtime evaluation against a record.
+
+9. `09-json.cs`
+   Parse RFC 8259 JSON into a typed tree with `Deferred`, `Separated`, and `ZeroOrOne` for empty containers, then write it back out compactly and indented. Reference grammar: `grammars/json.ebnf`.
+
+10. `10-php-serialize.cs`
+   Parse the PHP `serialize()` format that WordPress stores in options and post meta. The length-prefixed strings use `Switch` to choose the body parser from the number just read, and array counts are validated after parsing. Reference grammar: `grammars/php-serialize.ebnf`.
+
+11. `11-julia-subset.cs`
+   Parse a Julia subset with functions, `if`/`else`, `while`, assignments, calls, and `#` comments, then interpret it. Reference grammar: `grammars/julia-subset.ebnf`.
+
+12. `12-filtering-base-controller.cs`
+   Put the query language behind a generic `FilterableController<T>` base class: the grammar builds a node tree, a binder checks it against an allow-list of fields and the entity's property types, and the result is an `Expression<Func<T, bool>>` applied to an `IQueryable<T>`. Bad filters become a 400 response with a specific message.
+
+13. `13-brainfuck.cs`
+   Parse Brainfuck with a recursive loop grammar, treat every non-command character as a comment through a custom whitespace parser, and run the Hello World program on a small interpreter.
+
+## Reference Grammars
+
+`grammars/` holds an EBNF file (ISO 14977 style) for each of the larger samples, so the grammar can be read without the combinator code:
+
+- `grammars/json.ebnf`: JSON (RFC 8259)
+- `grammars/php-serialize.ebnf`: the PHP `serialize()` format
+- `grammars/julia-subset.ebnf`: the Julia subset in sample 11
 
 ## Teaching Focus
 
@@ -112,3 +140,18 @@ When extending the repo, prefer checking the parser catalog first before adding 
 8. `08-query-language.cs`
    Add relational operators like `<` and `<=`, or a `contains` keyword for strings.
    Split parsing, binding, and evaluation into separate stages once the grammar starts growing.
+
+9. `09-json.cs`
+   Reject trailing commas explicitly with `ElseError(...)`, or add the `\uXXXX` surrogate-pair checks that RFC 8259 leaves to the application.
+
+10. `10-php-serialize.cs`
+   Add the `O:` object form, or count string lengths in UTF-8 bytes so non-ASCII input matches PHP.
+
+11. `11-julia-subset.cs`
+   Add array literals and indexing, or use a `;` or newline as the statement separator.
+
+12. `12-filtering-base-controller.cs`
+   Add a `sort` expression or a `startswith` operator to the filter grammar, or generate the allow-list from an attribute on the entity properties instead of overriding `FilterableFields`.
+
+13. `13-brainfuck.cs`
+   Add a `#` debug command that prints the tape, or fold runs of `+` and `-` into a single node while parsing.

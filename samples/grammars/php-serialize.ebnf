@@ -1,0 +1,18 @@
+(* PHP serialize() format, which WordPress uses for options and post meta (see maybe_serialize). *)
+
+value     = null | bool | int | float | string | array ;
+
+null      = "N;" ;
+bool      = "b:" , ( "0" | "1" ) , ";" ;
+int       = "i:" , [ "-" ] , digits , ";" ;
+float     = "d:" , ( number | "NAN" | "INF" | "-INF" ) , ";" ;
+
+(* The decimal length counts bytes, not characters, so the string body cannot be matched by a context-free rule. *)
+string    = "s:" , length , ':"' , bytes(length) , '";' ;
+
+array     = "a:" , count , ":{" , { key , value } , "}" ;
+key       = int | string ;
+count     = digits ;
+length    = digits ;
+digits    = digit , { digit } ;
+digit     = "0" .. "9" ;
