@@ -1,0 +1,19 @@
+(* JSON, RFC 8259. Whitespace is allowed between any two tokens. *)
+
+json      = value ;
+value     = object | array | string | number | "true" | "false" | "null" ;
+
+object    = "{" , [ member , { "," , member } ] , "}" ;
+member    = string , ":" , value ;
+
+array     = "[" , [ value , { "," , value } ] , "]" ;
+
+string    = '"' , { character } , '"' ;
+character = ? any code point except '"', '\' and control characters ?
+          | "\" , ( '"' | "\" | "/" | "b" | "f" | "n" | "r" | "t" )
+          | "\u" , hex , hex , hex , hex ;
+hex       = digit | "a" .. "f" | "A" .. "F" ;
+
+number    = [ "-" ] , int , [ "." , digit , { digit } ] , [ ( "e" | "E" ) , [ "+" | "-" ] , digit , { digit } ] ;
+int       = "0" | ( "1" .. "9" ) , { digit } ;
+digit     = "0" .. "9" ;

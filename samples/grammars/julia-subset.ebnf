@@ -1,0 +1,22 @@
+(* A teaching subset of Julia: numbers, strings, booleans, arithmetic, comparisons, assignments, if/else, while and function definitions.
+   Statements are separated by whitespace only; a newline or ";" is not significant. Comments start with "#" and end at the newline. *)
+
+program        = { statement } ;
+statement      = function | if | while | assign | expression ;
+
+function       = "function" , identifier , "(" , [ identifier , { "," , identifier } ] , ")" , { statement } , "end" ;
+if             = "if" , expression , { statement } , [ "else" , { statement } ] , "end" ;
+while          = "while" , expression , { statement } , "end" ;
+assign         = identifier , "=" , expression ;
+
+expression     = comparison ;
+comparison     = additive , [ ( "==" | "!=" | "<=" | ">=" | "<" | ">" ) , additive ] ;
+additive       = multiplicative , { ( "+" | "-" ) , multiplicative } ;
+multiplicative = unary , { ( "*" | "/" | "%" ) , unary } ;
+unary          = [ "-" | "!" ] , call ;
+call           = primary , { "(" , [ expression , { "," , expression } ] , ")" } ;
+primary        = number | string | "true" | "false" | identifier | "(" , expression , ")" ;
+
+identifier     = ( letter | "_" ) , { letter | digit | "_" } ;   (* not a keyword: function, if, else, while, end, true, false *)
+number         = digit , { digit } , [ "." , digit , { digit } ] ;
+string         = '"' , { ? any character except '"' ? } , '"' ;
