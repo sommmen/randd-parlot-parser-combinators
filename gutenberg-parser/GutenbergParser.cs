@@ -44,13 +44,17 @@ public static class GutenbergParser
             .SkipAnd(blockName)
             .AndSkip(Literals.WhiteSpace());
 
-        var attributesEnd = Literals.Char('}')
-            .SkipAnd(commentEndSelfClosing.Or(commentEnd));
+        var jsonObject = Deferred<object?>();
+        var jsonString = Literals.String(StringLiteralQuotes.Double);
+        var jsonOther = Literals.Pattern(c => c is not ('{' or '}' or '"'));
+        var jsonObjectBody = Literals.Char('{')
+            .And(OneOf(jsonString.Then<object?>(_ => null), jsonOther.Then<object?>(_ => null), jsonObject).ZeroOrMany())
+            .And(Literals.Char('}'))
+            .Then<object?>(_ => null);
+        jsonObject.Parser = jsonObjectBody;
 
-        var attributes = Literals.Char('{')
-            .SkipAnd(AnyCharBefore(attributesEnd, canBeEmpty: true, consumeDelimiter: false))
-            .AndSkip(Literals.Char('}'))
-            .Then(c => "{" + c + "}");
+        var attributes = Capture(jsonObject)
+            .Then(c => c.ToString());
 
         var openBlockStart = openOrClosedBlockStart
             .And(attributes.Optional())
