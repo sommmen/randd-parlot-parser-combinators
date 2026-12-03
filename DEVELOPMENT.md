@@ -1,8 +1,6 @@
 # Development
 
-How to set up, run and contribute to randd-parlot-parser-combinators. The
-`## Todo` section below is the existing backlog; new work belongs in this
-repository's GitHub issues.
+How to set up, run and contribute to randd-parlot-parser-combinators. Open work is tracked in this repository's [GitHub issues](https://github.com/sommmen/randd-parlot-parser-combinators/issues).
 
 ## Prerequisites
 
@@ -62,13 +60,3 @@ gh api -X POST repos/sommmen/randd-parlot-parser-combinators/rulesets --input .g
 Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for
 every commit message and pull request title; `pr-title-lint.yml` checks the PR
 title. Open an issue before starting substantial work.
-## Todo
-
-- [ ] Brainfuck parser (hello world) 'sample' for fun
-- [ ] Add bigger parser samples: json, Gutenberg wp, the wp serialization format (replaces https://github.com/StringEpsilon/PhpSerializerNET), julia
-  - [ ] For each of these, define a grammar file in some standardized format to have an easy reference.
-- [x] Basecontroller/filtering sample
-- [x] Move the Gutenberg parser from opg-platform `feature/gutenberg-parser` into `gutenberg-parser/`
-  - [x] Also see the grammar file/docs at https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-serialization-spec-parser/ (gaps are listed in `gutenberg-parser/README.md`)
-- [x] Gutenberg parser: bound block attributes to a JSON object instead of "anything before `-->`"
-- [ ] Gutenberg parser: nested blocks

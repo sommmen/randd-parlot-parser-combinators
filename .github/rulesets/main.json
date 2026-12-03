@@ -40,10 +40,6 @@
           {
             "context": "ci",
             "integration_id": 15368
-          },
-          {
-            "context": "Validate PR title",
-            "integration_id": 15368
           }
         ]
       }
