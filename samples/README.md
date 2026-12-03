@@ -29,6 +29,9 @@ dotnet .\samples\05-lookahead-routing.cs
 dotnet .\samples\06-ast-and-interpreter.cs -- "subtotal + tax * 2"
 dotnet .\samples\07-elseerror-diagnostics.cs
 dotnet .\samples\08-query-language.cs -- 'price >= 100 and (category == "books" or inStock == true)'
+dotnet .\samples\09-json.cs
+dotnet .\samples\10-php-serialize.cs
+dotnet .\samples\11-julia-subset.cs
 ```
 
 The first run restores `Parlot` in a temporary build location created by the .NET host.
@@ -58,6 +61,23 @@ The first run restores `Parlot` in a temporary build location created by the .NE
 
 8. `08-query-language.cs`
    Build a small query language with comparisons, boolean operators, grouping, and runtime evaluation against a record.
+
+9. `09-json.cs`
+   Parse RFC 8259 JSON into a typed tree with `Deferred`, `Separated`, and `ZeroOrOne` for empty containers, then write it back out compactly and indented. Reference grammar: `grammars/json.ebnf`.
+
+10. `10-php-serialize.cs`
+   Parse the PHP `serialize()` format that WordPress stores in options and post meta. The length-prefixed strings use `Switch` to choose the body parser from the number just read, and array counts are validated after parsing. Reference grammar: `grammars/php-serialize.ebnf`.
+
+11. `11-julia-subset.cs`
+   Parse a Julia subset with functions, `if`/`else`, `while`, assignments, calls, and `#` comments, then interpret it. Reference grammar: `grammars/julia-subset.ebnf`.
+
+## Reference Grammars
+
+`grammars/` holds an EBNF file (ISO 14977 style) for each of the larger samples, so the grammar can be read without the combinator code:
+
+- `grammars/json.ebnf`: JSON (RFC 8259)
+- `grammars/php-serialize.ebnf`: the PHP `serialize()` format
+- `grammars/julia-subset.ebnf`: the Julia subset in sample 11
 
 ## Teaching Focus
 
@@ -112,3 +132,12 @@ When extending the repo, prefer checking the parser catalog first before adding 
 8. `08-query-language.cs`
    Add relational operators like `<` and `<=`, or a `contains` keyword for strings.
    Split parsing, binding, and evaluation into separate stages once the grammar starts growing.
+
+9. `09-json.cs`
+   Reject trailing commas explicitly with `ElseError(...)`, or add the `\uXXXX` surrogate-pair checks that RFC 8259 leaves to the application.
+
+10. `10-php-serialize.cs`
+   Add the `O:` object form, or count string lengths in UTF-8 bytes so non-ASCII input matches PHP.
+
+11. `11-julia-subset.cs`
+   Add array literals and indexing, or use a `;` or newline as the statement separator.
