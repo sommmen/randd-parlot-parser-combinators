@@ -25,6 +25,8 @@ public class GutenbergParserBlock
 /// </summary>
 public static class GutenbergParser
 {
+    private sealed record BlockParts(TextSpan Name, Option<string> Attributes, Option<TextSpan> InnerHtml);
+
     public static readonly Parser<IReadOnlyList<GutenbergParserBlock>> Block;
 
     static GutenbergParser()
@@ -81,35 +83,23 @@ public static class GutenbergParser
                     throw new InvalidOperationException($"Block start '{c.Item1.Name}' does not match block end '{c.Item3.BlockName}'");
                 }
 
-                return new
-                {
-                    c.Item1.Name, 
-                    c.Item1.IsOpen, 
-                    c.Item1.Attributes, 
-                    InnerHtml = c.Item2
-                };
+                return new BlockParts(c.Item1.Name, c.Item1.Attributes, c.Item2);
             });
 
         var closedBlock = openOrClosedBlockStart
             .And(attributes.Optional())
             .AndSkip(commentEndSelfClosing)
-            .Then(c => new
-            {
-                Name = c.Item1,
-                IsOpen = false,
-                Attributes = c.Item2,
-                InnerHtml = (IReadOnlyList<TextSpan>) []
-            });
+            .Then(c => new BlockParts(c.Item1, c.Item2, default));
 
         var blockSingle = closedBlock.Or(openBlock)
             .Then(c =>
             {
-                var attributes = c.Attributes.Any()
-                    ? c.Attributes[0]
+                var attributes = c.Attributes.HasValue
+                    ? c.Attributes.Value
                     : null;
 
-                var innerHtml = c.InnerHtml.Any()
-                    ? c.InnerHtml[0].ToString()!.Trim('\r', '\n')
+                var innerHtml = c.InnerHtml.HasValue
+                    ? c.InnerHtml.Value.ToString().Trim('\r', '\n')
                     : null;
 
                 return new GutenbergParserBlock
