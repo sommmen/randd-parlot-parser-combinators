@@ -174,6 +174,8 @@ static class Keywords
 
 sealed class Interpreter
 {
+    private const int MaxCallDepth = 200;
+
     private readonly Dictionary<string, Function> _functions = new();
     private readonly Stack<Dictionary<string, object>> _frames = new([new Dictionary<string, object>()]);
 
@@ -274,6 +276,11 @@ sealed class Interpreter
         if (function.Parameters.Count != values.Length)
         {
             throw new InvalidOperationException($"'{function.Name}' expects {function.Parameters.Count} arguments.");
+        }
+
+        if (_frames.Count > MaxCallDepth)
+        {
+            throw new InvalidOperationException($"Call depth exceeded {MaxCallDepth}.");
         }
 
         _frames.Push(function.Parameters.Zip(values).ToDictionary(static pair => pair.First, static pair => pair.Second));
