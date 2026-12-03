@@ -29,6 +29,7 @@ dotnet .\samples\05-lookahead-routing.cs
 dotnet .\samples\06-ast-and-interpreter.cs -- "subtotal + tax * 2"
 dotnet .\samples\07-elseerror-diagnostics.cs
 dotnet .\samples\08-query-language.cs -- 'price >= 100 and (category == "books" or inStock == true)'
+dotnet .\samples\12-filtering-base-controller.cs -- 'price >= 100 and name contains "o"'
 ```
 
 The first run restores `Parlot` in a temporary build location created by the .NET host.
@@ -58,6 +59,9 @@ The first run restores `Parlot` in a temporary build location created by the .NE
 
 8. `08-query-language.cs`
    Build a small query language with comparisons, boolean operators, grouping, and runtime evaluation against a record.
+
+12. `12-filtering-base-controller.cs`
+   Put the query language behind a generic `FilterableController<T>` base class: the grammar builds a node tree, a binder checks it against an allow-list of fields and the entity's property types, and the result is an `Expression<Func<T, bool>>` applied to an `IQueryable<T>`. Bad filters become a 400 response with a specific message.
 
 ## Teaching Focus
 
@@ -112,3 +116,6 @@ When extending the repo, prefer checking the parser catalog first before adding 
 8. `08-query-language.cs`
    Add relational operators like `<` and `<=`, or a `contains` keyword for strings.
    Split parsing, binding, and evaluation into separate stages once the grammar starts growing.
+
+12. `12-filtering-base-controller.cs`
+   Add a `sort` expression or a `startswith` operator to the filter grammar, or generate the allow-list from an attribute on the entity properties instead of overriding `FilterableFields`.
