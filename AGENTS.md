@@ -4,7 +4,7 @@
 
 R&D repository for learning parser combinators with Parlot (https://github.com/sebastienros/parlot). It holds runnable .NET 10 file-based samples (one `.cs` file each, no `.csproj`) and a repo-local Copilot skill describing the Parlot Fluent API.
 
-Every sample pins the same Parlot version in its `#:package` line; change all twelve together.
+Every sample pins the same Parlot version in its `#:package` line; change all thirteen together.
 
 ## Project structure
 

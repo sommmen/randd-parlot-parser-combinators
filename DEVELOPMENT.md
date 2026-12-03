@@ -67,7 +67,7 @@ title. Open an issue before starting substantial work.
 - [ ] Brainfuck parser (hello world) 'sample' for fun
 - [ ] Add bigger parser samples: json, Gutenberg wp, the wp serialization format (replaces https://github.com/StringEpsilon/PhpSerializerNET), julia
   - [ ] For each of these, define a grammar file in some standardized format to have an easy reference.
-- [ ] Basecontroller/filtering sample?
+- [x] Basecontroller/filtering sample
 - [x] Move the Gutenberg parser from opg-platform `feature/gutenberg-parser` into `gutenberg-parser/`
   - [x] Also see the grammar file/docs at https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-serialization-spec-parser/ (gaps are listed in `gutenberg-parser/README.md`)
 - [x] Gutenberg parser: bound block attributes to a JSON object instead of "anything before `-->`"
