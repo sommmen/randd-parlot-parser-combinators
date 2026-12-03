@@ -132,8 +132,9 @@ statement.Parser = function
     .Or(expressionStatement);
 
 var parser = block
-    .WithWhiteSpaceParser(customWhitespace)
-    .Eof();
+    .AndSkip(customWhitespace)
+    .Eof()
+    .WithWhiteSpaceParser(customWhitespace);
 
 var success = parser.TryParse(source, out var program);
 

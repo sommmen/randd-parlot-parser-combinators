@@ -16,8 +16,19 @@ var json = Deferred<JsonValue>();
 var jsonString = Terms.String(StringLiteralQuotes.Double)
     .Then(static span => span.ToString());
 
-var jsonNumber = Not(Terms.Char('+'))
-    .SkipAnd(Terms.Number<double>(NumberOptions.Float))
+var digits = Literals.Pattern(static c => char.IsAsciiDigit(c));
+var integerPart = OneOf(
+    Capture(Literals.Char('0')),
+    Capture(Literals.Pattern(static c => c is >= '1' and <= '9', 1, 1).And(ZeroOrOne(digits))));
+var fractionPart = Literals.Char('.').And(digits);
+var exponentPart = Literals.Pattern(static c => c is 'e' or 'E', 1, 1)
+    .And(ZeroOrOne(Literals.Pattern(static c => c is '+' or '-', 1, 1)))
+    .And(digits);
+
+var jsonNumber = SkipWhiteSpace(Capture(
+        ZeroOrOne(Literals.Char('-')).And(integerPart).And(ZeroOrOne(fractionPart)).And(ZeroOrOne(exponentPart))))
+    .Then(static span => double.Parse(span.Span, NumberStyles.Float, CultureInfo.InvariantCulture))
+    .When(static (_, value) => double.IsFinite(value))
     .Then<JsonValue>(static value => new JsonNumber(value));
 
 var jsonLiteral = Terms.Text("true").Then<JsonValue>(static _ => new JsonBoolean(true))
@@ -41,7 +52,7 @@ json.Parser = jsonObject
     .Or(jsonNumber)
     .Or(jsonLiteral);
 
-var parser = json.Eof();
+var parser = json.AndSkip(ZeroOrOne(Literals.WhiteSpace(includeNewLines: true))).Eof();
 var success = parser.TryParse(source, out var value);
 
 Console.WriteLine("Sample 09: JSON");
