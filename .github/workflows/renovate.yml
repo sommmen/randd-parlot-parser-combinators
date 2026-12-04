@@ -24,7 +24,7 @@ concurrency:
   group: renovate
   cancel-in-progress: false
 
-# The PAT does the pushing, so `GITHUB_TOKEN` only checks out the repo.
+# The GitHub App token does the pushing, so `GITHUB_TOKEN` only checks out the repo.
 permissions:
   contents: read
   packages: read
@@ -37,10 +37,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+
       - name: Self-hosted Renovate
         uses: renovatebot/github-action@1376d90bcd3a4d4e7393ae762eea56ac684aee38 # v48.0.0
         with:
           configurationFile: renovate-config.json
-          # A PAT (not GITHUB_TOKEN) is required so automerge and other
-          # Renovate-triggered changes can start further workflow runs.
-          token: ${{ secrets.RENOVATE_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
