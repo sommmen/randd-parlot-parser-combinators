@@ -81,9 +81,13 @@ public static class GutenbergParser
 
         var block = Deferred<GutenbergParserBlock>();
 
-        var anyDelimiter = commentStart
-            .SkipAnd(Literals.WhiteSpace())
-            .SkipAnd(OneOf(Literals.Text("/wp:"), Literals.Text("wp:")));
+        var openOrSelfClosingDelimiter = openOrClosedBlockStart
+            .And(attributes.Optional())
+            .AndSkip(OneOf(commentEndSelfClosing, commentEnd));
+
+        var anyDelimiter = OneOf(
+            openOrSelfClosingDelimiter.Then(_ => true),
+            blockEnd.Then(_ => true));
 
         var innerText = AnyCharBefore(anyDelimiter, consumeDelimiter: false)
             .Then(c => new BodyPart(c.ToString(), null));
