@@ -25,7 +25,9 @@ public class GutenbergParserBlock
 /// </summary>
 public static class GutenbergParser
 {
-    private sealed record BlockParts(TextSpan Name, Option<string> Attributes, Option<TextSpan> InnerHtml);
+    private sealed record BodyPart(string? Text, GutenbergParserBlock? Nested);
+
+    private sealed record BlockParts(TextSpan Name, Option<string> Attributes, IReadOnlyList<BodyPart> Body);
 
     public static readonly Parser<IReadOnlyList<GutenbergParserBlock>> Block;
 
@@ -77,8 +79,23 @@ public static class GutenbergParser
                 BlockName = c
             });
 
+        var block = Deferred<GutenbergParserBlock>();
+
+        var openOrSelfClosingDelimiter = openOrClosedBlockStart
+            .And(attributes.Optional())
+            .AndSkip(OneOf(commentEndSelfClosing, commentEnd));
+
+        var anyDelimiter = OneOf(
+            openOrSelfClosingDelimiter.Then(_ => true),
+            blockEnd.Then(_ => true));
+
+        var innerText = AnyCharBefore(anyDelimiter, consumeDelimiter: false)
+            .Then(c => new BodyPart(c.ToString(), null));
+        var innerBlock = block.Then(b => new BodyPart(null, b));
+        var body = SkipWhiteSpace(OneOf(innerBlock, innerText)).ZeroOrMany();
+
         var openBlock = openBlockStart
-            .And(SkipWhiteSpace(AnyCharBefore(blockEnd, consumeDelimiter: false)).Optional())
+            .And(body)
             .And(blockEnd)
             .Then(c =>
             {
@@ -93,7 +110,7 @@ public static class GutenbergParser
         var closedBlock = openOrClosedBlockStart
             .And(attributes.Optional())
             .AndSkip(commentEndSelfClosing)
-            .Then(c => new BlockParts(c.Item1, c.Item2, default));
+            .Then(c => new BlockParts(c.Item1, c.Item2, []));
 
         var blockSingle = closedBlock.Or(openBlock)
             .Then(c =>
@@ -102,9 +119,11 @@ public static class GutenbergParser
                     ? c.Attributes.Value
                     : null;
 
-                var innerHtml = c.InnerHtml.HasValue
-                    ? c.InnerHtml.Value.ToString().Trim('\r', '\n')
-                    : null;
+                var texts = c.Body
+                    .Where(p => p.Text is not null)
+                    .Select(p => p.Text!.Trim('\r', '\n'))
+                    .Where(t => t.Length > 0)
+                    .ToList();
 
                 return new GutenbergParserBlock
                 {
@@ -112,17 +131,18 @@ public static class GutenbergParser
                     Attributes = !string.IsNullOrWhiteSpace(attributes)
                         ? JObject.Parse(attributes)
                         : null,
-                    InnerHTML = innerHtml,
-                    Children = []
+                    InnerHTML = texts.Count > 0 ? string.Join("\n", texts) : null,
+                    Children = c.Body
+                        .Where(p => p.Nested is not null)
+                        .Select(p => p.Nested!)
+                        .ToList()
                 };
             });
 
-        var primary = new Deferred<GutenbergParserBlock>();
-        
-
+        block.Parser = blockSingle;
         Block = Literals.WhiteSpace(includeNewLines: true)
             .ZeroOrMany()
-            .SkipAnd(blockSingle)
+            .SkipAnd(block)
             .OneOrMany();
     }
 }

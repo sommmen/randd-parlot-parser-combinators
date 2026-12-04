@@ -253,4 +253,75 @@ public class GutenbergParserTests
         Assert.True(result, "Parsing block");
         Assert.Equal("a --> b", Assert.Single(blocks!).Attributes?.Value<string>("text"));
     }
+
+    [Fact]
+    public void Block_nested_children()
+    {
+        const string data = """
+                            <!-- wp:group {"align":"wide"} -->
+                            <div class="wp-block-group">
+                            <!-- wp:paragraph -->
+                            <p>First</p>
+                            <!-- /wp:paragraph -->
+                            <!-- wp:divi/placeholder /-->
+                            </div>
+                            <!-- /wp:group -->
+                            """;
+
+        var result = GutenbergParser.Block.TryParse(data, out var blocks);
+
+        Assert.True(result, "Parsing block");
+        var group = Assert.Single(blocks!);
+        Assert.Equal("group", group.Name);
+        Assert.Equal("wide", group.Attributes?.Value<string>("align"));
+        Assert.Equal(["paragraph", "divi/placeholder"], group.Children.Select(c => c.Name));
+        Assert.Equal("<p>First</p>", group.Children[0].InnerHTML);
+        Assert.Equal("<div class=\"wp-block-group\">\n</div>", group.InnerHTML);
+    }
+
+    [Fact]
+    public void Block_nested_deeply()
+    {
+        const string data = """
+                            <!-- wp:columns -->
+                            <!-- wp:column -->
+                            <!-- wp:paragraph -->
+                            <p>Deep</p>
+                            <!-- /wp:paragraph -->
+                            <!-- /wp:column -->
+                            <!-- /wp:columns -->
+                            """;
+
+        var result = GutenbergParser.Block.TryParse(data, out var blocks);
+
+        Assert.True(result, "Parsing block");
+        var columns = Assert.Single(blocks!);
+        var column = Assert.Single(columns.Children);
+        var paragraph = Assert.Single(column.Children);
+        Assert.Equal("column", column.Name);
+        Assert.Equal("<p>Deep</p>", paragraph.InnerHTML);
+        Assert.Null(columns.InnerHTML);
+    }
+
+    [Fact]
+    public void Block_nested_followed_by_sibling()
+    {
+        const string data = """
+                            <!-- wp:group -->
+                            <!-- wp:paragraph -->
+                            <p>Inner</p>
+                            <!-- /wp:paragraph -->
+                            <!-- /wp:group -->
+                            <!-- wp:paragraph -->
+                            <p>Outer</p>
+                            <!-- /wp:paragraph -->
+                            """;
+
+        var result = GutenbergParser.Block.TryParse(data, out var blocks);
+
+        Assert.True(result, "Parsing block");
+        Assert.Equal(["group", "paragraph"], blocks!.Select(b => b.Name));
+        Assert.Single(blocks![0].Children);
+        Assert.Empty(blocks[1].Children);
+    }
 }
