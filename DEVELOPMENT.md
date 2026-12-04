@@ -39,9 +39,9 @@ on every pull request and push to `main`. Lint workflows locally with
 ## Environment
 
 Parlot pins in `samples/*.cs` are updated by Renovate; see
-[docs/Renovate/Renovate.md](docs/Renovate/Renovate.md). It needs a
-`RENOVATE_TOKEN` repository secret (a personal access token) before the
-workflow can run.
+[docs/Renovate/Renovate.md](docs/Renovate/Renovate.md). It authenticates as a
+GitHub App: the workflow needs the `RENOVATE_APP_CLIENT_ID` Actions variable and
+the `RENOVATE_APP_PRIVATE_KEY` Actions secret.
 
 ## Branch ruleset
 
