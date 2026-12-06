@@ -22,7 +22,7 @@ Unlike the samples it is a small xUnit v3 project, because it is driven by tests
 
 ```powershell
 cd gutenberg-parser
-dotnet test
+dotnet test --solution GutenbergParser.slnx
 ```
 
 ## Layout

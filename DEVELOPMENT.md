@@ -45,18 +45,27 @@ the `RENOVATE_APP_PRIVATE_KEY` Actions secret.
 
 ## Branch ruleset
 
-The intended `main` ruleset is committed as
-[.github/rulesets/main.json](.github/rulesets/main.json): pull requests only,
-squash merges only, and `ci` as the only required status check. This
-repository's plan cannot enforce rulesets on a private repository, so the file
-is not applied automatically. To apply it once the plan supports it:
+[.github/rulesets/main.json](.github/rulesets/main.json) is the source of truth
+for the live `main` ruleset: no deletion, no force pushes, pull requests only,
+squash merges only, every review thread resolved, and `ci` as the only required
+status check. Edit the file in a pull request, then update the live ruleset in
+place (look up its id with `ghx api repos/sommmen/randd-parlot-parser-combinators/rulesets`):
 
 ```powershell
-gh api -X POST repos/sommmen/randd-parlot-parser-combinators/rulesets --input .github/rulesets/main.json
+ghx api -X PUT repos/sommmen/randd-parlot-parser-combinators/rulesets/<id> --input .github/rulesets/main.json
 ```
+
+Use `-X POST` on `.../rulesets` only when no ruleset exists yet.
+
+`ci` is a rollup of the `build` and `review-threads` jobs. Never require
+`review-threads` on its own.
 
 ## Contributing
 
 Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for
 every commit message and pull request title; `pr-title-lint.yml` checks the PR
 title. Open an issue before starting substantial work.
+
+A review thread is resolved only after a reply that names the fix commit or says why the
+suggestion was declined; then resolve it. `review-threads` fails `ci` while a thread is
+unresolved, and `review-threads-rerun.yml` re-runs it after a review or review comment.

@@ -155,3 +155,9 @@ When extending the repo, prefer checking the parser catalog first before adding 
 
 13. `13-brainfuck.cs`
    Add a `#` debug command that prints the tape, or fold runs of `+` and `-` into a single node while parsing.
+
+## Where Next
+
+- [Repository README](../README.md): what this repository is and the first command.
+- [DEVELOPMENT.md](../DEVELOPMENT.md): setup, build and test commands, and contributing.
+- [Gutenberg parser](../gutenberg-parser/README.md): the block parser built with the same API.

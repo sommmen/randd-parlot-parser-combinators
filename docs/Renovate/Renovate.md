@@ -38,5 +38,5 @@ branches.
 ## Validating the config
 
 ```powershell
-npx --yes --package renovate -- renovate-config-validator renovate.json renovate-config.json
+pnpm dlx --package=renovate renovate-config-validator renovate.json renovate-config.json
 ```
