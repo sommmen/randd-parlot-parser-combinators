@@ -2,8 +2,8 @@
 
 name: ci-review-threads
 
-# Fails while the pull request has an unresolved review thread that is still anchored to the
-# current diff. Called by ci.yml, whose `ci` rollup needs it. Resolving a thread raises no
+# Fails while the pull request has an unresolved review thread, outdated or not, matching the
+# ruleset's required_review_thread_resolution. Called by ci.yml, whose `ci` rollup needs it. Resolving a thread raises no
 # workflow event, so review-threads-rerun.yml re-runs this job after a review or comment.
 on:
   workflow_call:
@@ -30,7 +30,6 @@ jobs:
                       pageInfo { hasNextPage endCursor }
                       nodes {
                         isResolved
-                        isOutdated
                         path
                         comments(first: 1) { nodes { url author { login } } }
                       }
@@ -49,9 +48,8 @@ jobs:
               cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
             } while (cursor);
 
-            // An outdated thread points at code the pull request no longer contains.
-            const open = threads.filter(thread => !thread.isResolved && !thread.isOutdated);
-            core.info(`${threads.length} review thread(s), ${open.length} unresolved and not outdated.`);
+            const open = threads.filter(thread => !thread.isResolved);
+            core.info(`${threads.length} review thread(s), ${open.length} unresolved.`);
             if (open.length === 0) {
               return;
             }
