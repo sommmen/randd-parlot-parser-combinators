@@ -36,7 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      # A reply is usually followed by resolving the thread, which raises no event.
+      # Best-effort guess: a thread resolved later or without a reply raises no event, so re-run
+      # the ci run's review-threads job by hand in that case.
       - name: Wait for the thread to be resolved after a reply
         if: github.event_name == 'pull_request_review_comment' && github.event.comment.in_reply_to_id
         run: sleep 60
