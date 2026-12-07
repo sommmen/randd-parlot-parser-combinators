@@ -12,9 +12,9 @@ Every sample pins the same Parlot version in its `#:package` line; change all th
 - `gutenberg-parser/` - xUnit v3 project (`GutenbergParser.slnx`, `dotnet test --solution GutenbergParser.slnx`) with a WordPress Gutenberg block parser, moved from opg-platform. It has its own `global.json` (SDK pin), `Directory.Build.props` (shared properties, warnings as errors, artifacts output to the git-ignored `.a/` folder; delete `.a` for a clean build), `Directory.Packages.props` (Central Package Management) and `nuget.config`.
 - `.agents/skills/parlot/` - project skill (`SKILL.md`, `references/parsers-reference.md`) for working with Parlot.
 - `.agents/chats/` - saved transcript used to create that skill.
-- `DEVELOPMENT.md` - setup, build and test commands, the intended branch ruleset, and open work.
-- `.github/workflows/` - `ci.yml` (builds and tests `gutenberg-parser`; its `ci` job is the single required check), `pr-title-lint.yml` (Conventional Commits PR titles) and `renovate.yml` (self-hosted Renovate).
-- `.github/rulesets/main.json` - the intended `main` branch ruleset, kept in the repository because the plan cannot enforce it automatically; apply it as described in `DEVELOPMENT.md`.
+- `DEVELOPMENT.md` - setup, build and test commands, and the branch ruleset.
+- `.github/workflows/` - `ci.yml` (builds and tests `gutenberg-parser`; its `ci` rollup of the `build` and `review-threads` jobs is the single required check), `ci-review-threads.yml` and `review-threads-rerun.yml` (review-thread gate), `pr-title-lint.yml` (Conventional Commits PR titles) and `renovate.yml` (self-hosted Renovate).
+- `.github/rulesets/main.json` - the source of truth for the live `main` branch ruleset; update it as described in `DEVELOPMENT.md`.
 - `renovate.json` / `renovate-config.json` / `docs/Renovate/Renovate.md` - dependency update rules, runner config and docs.
 - The only project file is `gutenberg-parser/GutenbergParser.csproj`.
 

@@ -12,17 +12,19 @@ on:
   merge_group:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
+# Cancels superseded pull request runs, never a push to the default branch or a merge_group run.
+# Only pull requests share a group; run_id gives every other event its own, so no push's CI is replaced.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
-  # The job name is the branch ruleset's single required check (.github/rulesets/main.json).
-  ci:
-    name: ci
+  build:
+    name: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -49,3 +51,26 @@ jobs:
 
       - name: Run tests
         run: dotnet test --solution GutenbergParser.slnx --no-build --no-restore --configuration Release --verbosity normal --report-gh
+
+  # Fails while a review thread is unresolved (.github/workflows/ci-review-threads.yml). Pull requests only.
+  review-threads:
+    name: review-threads
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/ci-review-threads.yml
+
+  # The job name is the branch ruleset's single required check (.github/rulesets/main.json). A skipped need passes.
+  ci:
+    name: ci
+    needs: [build, review-threads]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Report CI result
+        run: |
+          if [[ "${{ needs.build.result }}" != "success" ]] || \
+             [[ "${{ needs.review-threads.result }}" != "success" && "${{ needs.review-threads.result }}" != "skipped" ]]; then
+            echo "CI checks failed"
+            exit 1
+          fi
+          echo "All required CI checks passed or skipped intentionally."
