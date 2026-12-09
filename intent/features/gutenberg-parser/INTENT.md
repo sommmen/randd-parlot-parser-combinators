@@ -30,7 +30,6 @@ Malformed block input is reported as a parse failure rather than thrown as an ex
 - **Strength:** SHOULD
 - **Refines:** ORG-OBS-02
 - **Rationale:** Callers of a combinator parser expect failure as a result they can inspect.
-- **Status:** proposed
 
 <!-- intent:obligations:begin -->
 ## Obligations
