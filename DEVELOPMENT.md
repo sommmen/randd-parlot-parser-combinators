@@ -36,6 +36,15 @@ for a clean build. Package versions live in
 on every pull request and push to `main`. Lint workflows locally with
 `actionlint`.
 
+## Test layout
+
+The single project `gutenberg-parser/GutenbergParser.csproj` holds the parser and
+its xUnit v3 tests. They are all fast, in-memory unit tests. This is deliberate
+for an unpublished R&D repository (`PAR-RND` in [INTENT.md](INTENT.md)): nothing
+is packed or published, so test code cannot leak into a shipped library. Split
+into a `GutenbergParser.Tests.Unit` project plus `.slnf` files only if the
+parser is ever published as a package or an integration test appears.
+
 ## Environment
 
 Parlot pins in `samples/*.cs` are updated by Renovate; see
