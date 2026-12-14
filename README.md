@@ -57,4 +57,4 @@ The Gutenberg parser does not implement the whole block grammar; the gaps are li
 
 ## License
 
-[MIT](LICENSE)
+The source is licensed under [Apache-2.0](LICENSE). Official binaries are covered by the [Open Source Maintenance Fee EULA](OSMFEULA.txt).
