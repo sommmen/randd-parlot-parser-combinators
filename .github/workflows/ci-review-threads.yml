@@ -50,7 +50,10 @@ jobs:
             } while (cursor);
 
             // An outdated thread points at code the pull request no longer contains.
-            const open = threads.filter(thread => !thread.isResolved && !thread.isOutdated);
+            const unresolved = threads.filter(thread => !thread.isResolved);
+            const open = unresolved.filter(thread => !thread.isOutdated);
+            const outdated = unresolved.length - open.length;
+            if (outdated > 0) core.warning(`${outdated} unresolved thread(s) are outdated and not blocking.`);
             core.info(`${threads.length} review thread(s), ${open.length} unresolved and not outdated.`);
             if (open.length === 0) {
               return;
