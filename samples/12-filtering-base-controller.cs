@@ -1,6 +1,6 @@
 #!/usr/bin/env dotnet
 
-#:package Parlot@1.5.7
+#:package Parlot@2.5.1
 #:property PublishAot=false
 
 using System.Globalization;
