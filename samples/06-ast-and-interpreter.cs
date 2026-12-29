@@ -1,6 +1,6 @@
 #!/usr/bin/env dotnet
 
-#:package Parlot@1.5.7
+#:package Parlot@1.6.0
 
 using System.Globalization;
 using Parlot.Fluent;
